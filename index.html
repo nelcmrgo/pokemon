@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loja de Cartas Pokémon TCG</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Adicionando ícones do Font Awesome para o carrinho -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            /* Nova paleta de cores inspirada no tema Pokémon */
+            --primary-color: #00796B; /* Verde-água para elementos principais */
+            --secondary-color: #FFC107; /* Amarelo vibrante para destaque */
+            --dark-color: #263238; /* Cinza escuro para texto */
+            --light-color: #E0F2F1; /* Verde-água claro */
+            --card-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--dark-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* Novo background em GIF */
+            background-image: url('https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExbW9mOHl0ejlhazBiN2UwOWducTNwcmZ3azlsZXZuODBtc3h0bmZ4aSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/j2xgBIuAgmrpS/200.webp');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed; /* Para que o background não se mova */
+            color: var(--dark-color); /* Mantém o texto escuro para legibilidade */
+        }
+        
+        header {
+            width: 100%;
+            padding: 2rem 1rem;
+            background-color: var(--secondary-color);
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px var(--light-color);
+        }
+        
+        h2 {
+            font-size: 1.5rem;
+            color: var(--secondary-color); /* Cor alterada para se destacar mais */
+            text-align: center;
+            margin: 2rem 0 1rem;
+            text-shadow: 1px 1px 2px var(--dark-color);
+        }
+
+        main {
+            width: 100%;
+            max-width: 1200px;
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* Centraliza o conteúdo principal */
+        }
+
+        .showcase-container {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 2rem;
+            justify-items: center;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            padding: 1rem;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            width: 100%;
+            max-width: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            border: 3px solid var(--secondary-color);
+            transition: border-color 0.3s ease;
+        }
+
+        .card h3 {
+            margin: 1rem 0 0.5rem;
+            font-size: 1.25rem;
+            color: var(--primary-color);
+        }
+        
+        .card p.price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .add-to-cart-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .add-to-cart-btn:hover {
+            background-color: #004D40;
+            transform: translateY(-2px);
+        }
+        
+        .add-to-cart-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Carrinho de Compras */
+        .cart-icon {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            font-size: 2rem;
+            color: var(--primary-color);
+            cursor: pointer;
+            z-index: 11;
+            transition: transform 0.2s ease;
+        }
+
+        .cart-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -0.5rem;
+            right: -0.5rem;
+            background-color: red;
+            color: white;
+            border-radius: 50%;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100%;
+            background-color: var(--light-color);
+            box-shadow: -4px 0 10px rgba(0, 0, 0, 0.2);
+            padding: 2rem;
+            transition: right 0.3s ease-in-out;
+            z-index: 12;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-sidebar.open {
+            right: 0;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--primary-color);
+        }
+        
+        .cart-header h2 {
+            margin: 0;
+            color: var(--primary-color);
+        }
+
+        .close-cart-btn {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            color: var(--dark-color);
+            cursor: pointer;
+        }
+
+        .cart-items {
+            flex-grow: 1;
+            overflow-y: auto;
+            margin-bottom: 1.5rem;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px dashed var(--primary-color);
+        }
+        
+        .cart-item-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .cart-item-info img {
+            width: 60px;
+            height: auto;
+            margin-right: 1rem;
+            border-radius: 6px;
+        }
+        
+        .cart-item-info h4 {
+            font-size: 1rem;
+        }
+
+        .cart-item-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .remove-item-btn {
+            background: none;
+            border: none;
+            color: red;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .cart-total {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: right;
+            margin-top: 1.5rem;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--secondary-color);
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .checkout-btn:hover {
+            background-color: #FFB300;
+        }
+        
+        .empty-cart-message {
+            text-align: center;
+            color: #777;
+            font-style: italic;
+        }
+
+        /* Modal de Descrição */
+        .modal-overlay {
+            display: none; /* Inicia oculto */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            /* Diminuindo a largura máxima do modal para se ajustar melhor a telas menores */
+            width: 90%; 
+            max-width: 400px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-content img {
+            max-width: 80%;
+            height: auto;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .modal-content h3 {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-content p {
+            margin-top: 0.5rem;
+            line-height: 1.6;
+        }
+
+        .close-modal-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 2rem;
+            background: none;
+            border: none;
+            color: var(--dark-color);
+            cursor: pointer;
+        }
+
+        /* Modal de Checkout */
+        .checkout-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .checkout-modal-content {
+            background-color: var(--light-color);
+            padding: 2rem;
+            border-radius: 12px;
+            /* Aumentando a largura máxima para dar mais espaço */
+            width: 90%;
+            max-width: 450px; /* Reduzido de 600px para 450px */
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            position: relative;
+        }
+
+        .checkout-modal-content h3 {
+            text-align: center;
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .checkout-modal-content form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .checkout-modal-content label {
+            font-weight: bold;
+        }
+
+        .checkout-modal-content input, .checkout-modal-content select {
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        /* Estilo para o formulário do cartão de crédito */
+        #credit-card-form {
+            display: none; /* Inicialmente oculto */
+            background-color: rgba(255, 255, 255, 0.8);
+            border: 1px dashed var(--primary-color);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            flex-direction: column; /* Garantindo que os campos do cartão se alinhem verticalmente */
+        }
+
+        .checkout-modal-content .submit-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 1rem;
+        }
+        
+        .checkout-modal-content .submit-btn:hover {
+            background-color: #004D40;
+        }
+
+        .message-box {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 2rem;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            z-index: 200;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Loja de Cartas Pokémon TCG</h1>
+    </header>
+
+    <!-- Ícone do Carrinho -->
+    <div class="cart-icon" id="cart-icon">
+        <i class="fas fa-shopping-cart"></i>
+        <span class="cart-count" id="cart-count">0</span>
+    </div>
+
+    <!-- Carrinho de Compras Lateral -->
+    <div class="cart-sidebar" id="cart-sidebar">
+        <div class="cart-header">
+            <h2>Meu Carrinho</h2>
+            <button class="close-cart-btn" id="close-cart-btn">&times;</button>
+        </div>
+        <div class="cart-items" id="cart-items">
+            <!-- Itens do carrinho serão inseridos aqui pelo JS -->
+        </div>
+        <div class="cart-footer">
+            <p class="cart-total">Total: R$<span id="cart-total-value">0.00</span></p>
+            <button class="checkout-btn" id="checkout-btn">Finalizar Compra</button>
+        </div>
+    </div>
+
+    <main>
+        <h2>Cartas Iniciais</h2>
+        <div class="showcase-container" id="initial-cards">
+            <!-- Cartas iniciais serão geradas pelo JS -->
+        </div>
+
+        <h2>Cartas Raras</h2>
+        <div class="showcase-container" id="rare-cards">
+            <!-- Cartas raras serão geradas pelo JS -->
+        </div>
+
+        <h2>Cartas Favoritas</h2>
+        <div class="showcase-container" id="favorite-cards">
+            <!-- Cartas favoritas serão geradas pelo JS -->
+        </div>
+
+    </main>
+
+    <!-- Modal de Descrição da Carta -->
+    <div class="modal-overlay" id="card-description-modal">
+        <div class="modal-content">
+            <button class="close-modal-btn" id="close-modal-btn">&times;</button>
+            <img id="modal-card-img" src="" alt="Imagem da Carta">
+            <h3 id="modal-card-name"></h3>
+            <p id="modal-card-description"></p>
+            <p id="modal-card-price" class="price"></p>
+        </div>
+    </div>
+
+    <!-- Modal de Checkout -->
+    <div class="checkout-modal-overlay" id="checkout-modal">
+        <div class="checkout-modal-content">
+            <button class="close-modal-btn" id="close-checkout-modal-btn">&times;</button>
+            <h3>Finalizar Compra</h3>
+            <form id="checkout-form">
+                <label for="name">Nome Completo:</label>
+                <input type="text" id="name" name="name" required>
+
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+
+                <label for="address">Endereço de Entrega:</label>
+                <input type="text" id="address" name="address" required>
+
+                <label for="payment">Forma de Pagamento:</label>
+                <select id="payment" name="payment" required>
+                    <option value="pix">PIX</option>
+                    <option value="boleto">Boleto Bancário</option>
+                    <option value="cartao">Cartão de Crédito</option>
+                </select>
+
+                <!-- Formulário de Cartão de Crédito (Inicialmente oculto) -->
+                <div id="credit-card-form">
+                    <h4>Dados do Cartão</h4>
+                    <label for="card-number">Número do Cartão:</label>
+                    <input type="text" id="card-number" name="card-number" pattern="[0-9]{16}" placeholder="1234567890123456" required>
+                    
+                    <label for="card-name">Nome no Cartão:</label>
+                    <input type="text" id="card-name" name="card-name" required>
+
+                    <label for="expiry-date">Validade (MM/AA):</label>
+                    <input type="text" id="expiry-date" name="expiry-date" pattern="(0[1-9]|1[0-2])\/?([0-9]{2})" placeholder="MM/AA" required>
+
+                    <label for="cvv">CVV:</label>
+                    <input type="text" id="cvv" name="cvv" pattern="[0-9]{3,4}" placeholder="123" required>
+                </div>
+
+                <button type="submit" class="submit-btn">Comprar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Mensagem de Sucesso -->
+    <div id="message-box" class="message-box"></div>
+
+    <script>
+        // Dados das Cartas
+        const cardsData = [
+            // Cartas Iniciais
+            { id: 1, name: 'Bulbassauro', type: 'initial', price: 25.50, description: 'Um Pokémon tipo Planta/Veneno que tem uma semente plantada em suas costas. A semente cresce e se desenvolve ao longo do tempo.', image: 'https://img.mypcards.com/img/2/2158/pokemon_scr_143_142/pokemon_scr_143_142_pt.jpg' },
+            { id: 2, name: 'Squirtle', type: 'initial', price: 22.00, description: 'Um Pokémon tipo Água. Sua concha serve como proteção e também como uma superfície hidrodinâmica para nado rápido.', image: 'https://m.media-amazon.com/images/I/71NzvKxz01L.jpg' },
+            { id: 3, name: 'Charmander', type: 'initial', price: 30.00, description: 'Um Pokémon tipo Fogo que tem uma chama em sua cauda. A chama arde desde o seu nascimento, e sua intensidade reflete o humor e a saúde do Pokémon.', image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS8X_N9viv55NP4vmalwxJUjDJ4oXmtSjtWHA&s' },
+            
+            // Cartas Raras
+            { id: 4, name: 'Charizard', type: 'rare', price: 150.00, description: 'A forma evoluída de Charmander, um Pokémon imponente e poderoso que pode derreter qualquer coisa com sua respiração flamejante.', image: 'https://sm.ign.com/ign_br/screenshot/default/charizard-holo-shadowless-1st_26r6.jpg' },
+            { id: 5, name: 'Pikachu Vmax', type: 'rare', price: 85.00, description: 'A forma Gigantamax de Pikachu, que se torna massivo e incrivelmente forte, com o poder de causar tempestades elétricas gigantescas.', image: 'https://copag.com.br/uploads/tinymce/c_SWSH11-234-1.png' },
+            { id: 6, name: 'Arceus V-astro', type: 'rare', price: 200.00, description: 'Considerado o criador do universo Pokémon. Esta carta é extremamente rara e possui habilidades divinas que afetam o jogo como um todo.', image: 'https://cdn.ome.lt/VK7S_AGLKE2MaiEi4JGlWWZ431E=/770x0/smart/uploads/conteudo/fotos/3-_Arceus_Gold.jpg' },
+
+            // Cartas Favoritas
+            { id: 7, name: 'Weavile', type: 'favorite', price: 45.00, description: 'Um Pokémon tipo Sombrio/Gelo, conhecido por sua velocidade e astúcia em combate. Utiliza suas garras afiadas para ataques rápidos.', image: 'https://pocket.pokemongohub.net/tcg-pocket/cards/a2/webp/cPK_20_003800_00_MANYULAex_SR_M_M_en_US.webp' },
+            { id: 8, name: 'Dragonite', type: 'favorite', price: 60.00, description: 'Um Pokémon tipo Dragão/Voador. Apesar de seu tamanho e aparência imponente, é conhecido por sua natureza amigável e leal, além de ser um excelente mensageiro.', image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRAh7dd6qam-hFuLNGUOBhrvwqyd3HNdqNW1A&s' },
+            { id: 9, name: 'Gengar', type: 'favorite', price: 55.00, description: 'Um Pokémon tipo Fantasma/Veneno. Adora brincar de pregar peças e esconder-se nas sombras para assustar as pessoas.', image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQn9e6v938qiSQG729e3bnVo4OHQpyeREC-pw&s' },
+
+            // NOVAS CARTAS ADICIONADAS
+            { id: 10, name: 'Snorlax', type: 'initial', price: 35.00, description: 'Um Pokémon que é conhecido por sua preguiça extrema e por dormir a maior parte do tempo. É um bloqueio poderoso para qualquer caminho.', image: 'https://assets.pokemon.com/static-assets/content-assets/cms2-pt-br/img/cards/web/SVP/SVP_PT-BR_122.png' },
+            { id: 11, name: 'Lugia', type: 'rare', price: 180.00, description: 'Um Pokémon Lendário. Diz-se que ele é o guardião dos oceanos, e uma de suas asas pode criar uma tempestade de 40 dias.', image: 'https://repositorio.sbrauble.com/arquivos/in/pokemon_bkp/cd/286/6097_138.jpg' },
+            { id: 12, name: 'Eevee', type: 'favorite', price: 40.00, description: 'Um Pokémon que pode evoluir para diversas formas dependendo de sua exposição a certos elementos ou pedras. Uma carta versátil e popular.', image: 'https://assets.pokemon.com/static-assets/content-assets/cms2-pt-br/img/cards/web/SWSHP/SWSHP_PT-BR_SWSH065.png' },
+            
+            // --- INSERIR MAIS CARTAS AQUI ---
+            // Para adicionar uma nova carta, adicione um novo objeto com as seguintes propriedades:
+            // { id: <novo_id>, name: '<nome_da_carta>', type: '<initial|rare|favorite>', price: <preço>, description: '<descrição>', image: '<link_da_imagem>' },
+        ];
+
+        // Seletor de elementos
+        const initialCardsContainer = document.getElementById('initial-cards');
+        const rareCardsContainer = document.getElementById('rare-cards');
+        const favoriteCardsContainer = document.getElementById('favorite-cards');
+        const cartIcon = document.getElementById('cart-icon');
+        const cartSidebar = document.getElementById('cart-sidebar');
+        const closeCartBtn = document.getElementById('close-cart-btn');
+        const cartItemsContainer = document.getElementById('cart-items');
+        const cartCount = document.getElementById('cart-count');
+        const cartTotalValue = document.getElementById('cart-total-value');
+        const checkoutBtn = document.getElementById('checkout-btn');
+        const modalOverlay = document.getElementById('card-description-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const modalCardImg = document.getElementById('modal-card-img');
+        const modalCardName = document.getElementById('modal-card-name');
+        const modalCardDescription = document.getElementById('modal-card-description');
+        const modalCardPrice = document.getElementById('modal-card-price');
+        const checkoutModal = document.getElementById('checkout-modal');
+        const closeCheckoutModalBtn = document.getElementById('close-checkout-modal-btn');
+        const checkoutForm = document.getElementById('checkout-form');
+        const paymentSelect = document.getElementById('payment');
+        const creditCardForm = document.getElementById('credit-card-form');
+        const messageBox = document.getElementById('message-box');
+
+        // Estado do carrinho
+        let cart = [];
+
+        // Função para renderizar as cartas
+        function renderCards() {
+            const initialCards = cardsData.filter(card => card.type === 'initial');
+            const rareCards = cardsData.filter(card => card.type === 'rare');
+            const favoriteCards = cardsData.filter(card => card.type === 'favorite');
+
+            function createCardElement(card) {
+                const cardDiv = document.createElement('div');
+                cardDiv.classList.add('card');
+                cardDiv.dataset.cardId = card.id;
+
+                cardDiv.innerHTML = `
+                    <h3>${card.name}</h3>
+                    <img src="${card.image}" alt="Carta ${card.name}">
+                    <p class="price">R$${card.price.toFixed(2)}</p>
+                    <button class="add-to-cart-btn">Adicionar ao Carrinho</button>
+                `;
+                return cardDiv;
+            }
+
+            initialCards.forEach(card => {
+                const cardElement = createCardElement(card);
+                initialCardsContainer.appendChild(cardElement);
+            });
+
+            rareCards.forEach(card => {
+                const cardElement = createCardElement(card);
+                rareCardsContainer.appendChild(cardElement);
+            });
+
+            favoriteCards.forEach(card => {
+                const cardElement = createCardElement(card);
+                favoriteCardsContainer.appendChild(cardElement);
+            });
+        }
+
+        // Função para atualizar a visualização do carrinho
+        function updateCart() {
+            cartItemsContainer.innerHTML = '';
+            let total = 0;
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="empty-cart-message">O carrinho está vazio.</p>';
+                checkoutBtn.disabled = true;
+            } else {
+                checkoutBtn.disabled = false;
+                cart.forEach(item => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.classList.add('cart-item');
+                    itemDiv.innerHTML = `
+                        <div class="cart-item-info">
+                            <img src="${item.image}" alt="${item.name}">
+                            <h4>${item.name}</h4>
+                        </div>
+                        <div class="cart-item-actions">
+                            <p>R$${item.price.toFixed(2)}</p>
+                            <button class="remove-item-btn" data-id="${item.id}">&times;</button>
+                        </div>
+                    `;
+                    cartItemsContainer.appendChild(itemDiv);
+                    total += item.price;
+                });
+            }
+            cartCount.textContent = cart.length;
+            cartTotalValue.textContent = total.toFixed(2);
+        }
+
+        // Função para mostrar mensagem de sucesso
+        function showMessage(text) {
+            messageBox.textContent = text;
+            messageBox.style.display = 'block';
+            setTimeout(() => {
+                messageBox.style.display = 'none';
+            }, 3000);
+        }
+
+        // Event Listeners
+
+        // Abrir carrinho
+        cartIcon.addEventListener('click', () => {
+            cartSidebar.classList.add('open');
+        });
+
+        // Fechar carrinho
+        closeCartBtn.addEventListener('click', () => {
+            cartSidebar.classList.remove('open');
+        });
+
+        // Adicionar item ao carrinho
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('add-to-cart-btn')) {
+                const cardElement = e.target.closest('.card');
+                const cardId = parseInt(cardElement.dataset.cardId);
+                const cardToAdd = cardsData.find(card => card.id === cardId);
+                cart.push(cardToAdd);
+                updateCart();
+                showMessage(`${cardToAdd.name} adicionado ao carrinho!`);
+            }
+        });
+
+        // Remover item do carrinho
+        cartItemsContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('remove-item-btn')) {
+                const cardIdToRemove = parseInt(e.target.dataset.id);
+                const indexToRemove = cart.findIndex(item => item.id === cardIdToRemove);
+                if (indexToRemove > -1) {
+                    const removedItem = cart.splice(indexToRemove, 1)[0];
+                    updateCart();
+                    showMessage(`${removedItem.name} removido do carrinho!`);
+                }
+            }
+        });
+
+        // Abrir modal de descrição
+        document.addEventListener('click', (e) => {
+            const cardElement = e.target.closest('.card');
+            if (cardElement && !e.target.classList.contains('add-to-cart-btn')) {
+                const cardId = parseInt(cardElement.dataset.cardId);
+                const card = cardsData.find(c => c.id === cardId);
+                
+                modalCardImg.src = card.image;
+                modalCardName.textContent = card.name;
+                modalCardDescription.textContent = card.description;
+                modalCardPrice.textContent = `Preço: R$${card.price.toFixed(2)}`;
+                modalOverlay.style.display = 'flex';
+            }
+        });
+
+        // Fechar modal de descrição
+        closeModalBtn.addEventListener('click', () => {
+            modalOverlay.style.display = 'none';
+        });
+
+        // Fechar modal de descrição ao clicar fora
+        window.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                modalOverlay.style.display = 'none';
+            }
+        });
+        
+        // Abrir modal de checkout
+        checkoutBtn.addEventListener('click', () => {
+            if (cart.length > 0) {
+                checkoutModal.style.display = 'flex';
+                cartSidebar.classList.remove('open');
+            } else {
+                showMessage("Seu carrinho está vazio!");
+            }
+        });
+
+        // Fechar modal de checkout
+        closeCheckoutModalBtn.addEventListener('click', () => {
+            checkoutModal.style.display = 'none';
+        });
+
+        // Fechar modal de checkout ao clicar fora
+        window.addEventListener('click', (e) => {
+            if (e.target === checkoutModal) {
+                checkoutModal.style.display = 'none';
+            }
+        });
+
+        // Lidar com a seleção da forma de pagamento
+        paymentSelect.addEventListener('change', () => {
+            if (paymentSelect.value === 'cartao') {
+                creditCardForm.style.display = 'flex';
+            } else {
+                creditCardForm.style.display = 'none';
+            }
+        });
+
+        // Lidar com o envio do formulário de checkout
+        checkoutForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Simula o processamento da compra
+            const paymentMethod = paymentSelect.value;
+            let message = '';
+
+            if (paymentMethod === 'cartao') {
+                message = "Pagamento com cartão processado! Agradecemos a preferência.";
+            } else {
+                message = "Compra finalizada com sucesso! Agradecemos a preferência.";
+            }
+
+            setTimeout(() => {
+                showMessage(message);
+                cart = [];
+                updateCart();
+                checkoutModal.style.display = 'none';
+                creditCardForm.style.display = 'none'; // Reseta o formulário
+            }, 1500);
+        });
+
+        // Inicializar a renderização das cartas
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCards();
+            updateCart();
+        });
+
+    </script>
+</body>
+</html>
